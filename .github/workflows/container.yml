@@ -16,16 +16,21 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install OCR languages
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-chi-sim tesseract-ocr-eng tesseract-ocr-rus
+      - name: Run backend tests
+        run: REQUIRE_OCR_TEST=1 cargo test --locked --manifest-path backend/Cargo.toml
+      - uses: actions/setup-node@v4
         with:
-          python-version: '3.13'
-      - name: Install dependencies
-        run: python -m pip install --disable-pip-version-check -r requirements-web.txt
-      - name: Run tests
-        env:
-          PYTHONPATH: ..
-        run: python -m unittest discover -s tests -p 'test_*.py'
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Check and build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run check
+          npm run build
 
   publish:
     if: github.event_name == 'push'

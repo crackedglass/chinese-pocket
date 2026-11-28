@@ -7,11 +7,10 @@ services:
       BOT_DB_PATH: /data/vocabulary.sqlite3
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       APP_SECRET: ${APP_SECRET}
-      WEBAPP_URL: https://chinese.qlgn.space
     volumes:
       - chinese_data:/data
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      test: ["CMD", "chinese-pocket", "healthcheck"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -20,8 +19,12 @@ services:
     image: ghcr.io/crackedglass/chinese-pocket:${IMAGE_TAG:-latest}
     pull_policy: always
     restart: unless-stopped
-    command: ["python", "-m", "chinese_bot"]
+    command: ["bot"]
     environment:
+      BOT_STT_MODEL: ${BOT_STT_MODEL:-/data/ggml-large-v3.bin}
+      BOT_STT_LANGUAGE: ${BOT_STT_LANGUAGE:-}
+      BOT_STT_VAD_MODEL: ${BOT_STT_VAD_MODEL:-}
+      BOT_ALLOWED_USER_IDS: ${BOT_ALLOWED_USER_IDS:-}
       BOT_DB_PATH: /data/vocabulary.sqlite3
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
     volumes:
